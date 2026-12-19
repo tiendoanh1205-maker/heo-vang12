@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Heo Vàng – Sổ theo dõi vàng</title>
+<meta name="claude:search" content="Ứng dụng sổ tay theo dõi lời lỗ khi mua vàng, nhập ngày mua, số chỉ và số tiền, sửa giá vàng hôm nay, xem biểu đồ mua theo tháng. Giao diện dễ thương với chú heo vàng ôm thỏi vàng. Tương tự app quản lý đầu tư vàng, heo đất tiết kiệm.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff6e5;--card:#ffffff;--ink:#5a3a1a;--mute:#9a7b57;--gold:#f5b82e;--gold2:#ffe08a;--pink:#ff9ab5;--up:#1f9d62;--down:#e5484d;--line:#f3e2bf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#241a10;--card:#33261a;--ink:#fbe9c8;--mute:#c4a57a;--line:#4a3826;--up:#4ade9a;--down:#ff7b80}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#241a10;--card:#33261a;--ink:#fbe9c8;--mute:#c4a57a;--line:#4a3826;--up:#4ade9a;--down:#ff7b80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito","Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.45}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+.hero{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--gold2),#ffd1dc);border-radius:26px;padding:14px 16px;color:#5a3a1a;position:relative;overflow:hidden}
+.hero svg{width:150px;flex:none;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.hero svg{animation:none}}
+.hero h1{margin:0;font-size:1.5rem}
+.bubble{margin-top:6px;background:#fffdf6cc;border-radius:14px;padding:8px 12px;font-size:.92rem;display:inline-block}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-top:14px;box-shadow:0 4px 14px #c8962a1f;border:1px solid var(--line)}
+h2{margin:0 0 10px;font-size:1.08rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--bg);border-radius:16px;padding:10px 12px}
+.stat small{color:var(--mute);display:block;font-size:.76rem}
+.stat b{font-size:1.12rem}
+.big{grid-column:1/-1;text-align:center}
+.big b{font-size:1.7rem}
+.up{color:var(--up)}.down{color:var(--down)}
+label{display:block;font-size:.8rem;color:var(--mute);margin:8px 0 3px}
+input{width:100%;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+input:focus{outline:none;border-color:var(--gold)}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:10px 14px;background:var(--gold);color:#4a2e0a;font-weight:700}
+button.soft{background:var(--bg);color:var(--ink);border:2px solid var(--line);font-weight:600;padding:6px 10px;font-size:.82rem}
+button.full{width:100%;margin-top:12px;font-size:1rem}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.note{font-size:.78rem;color:var(--mute);margin-top:8px}
+.chart{display:flex;align-items:flex-end;gap:6px;height:170px;padding-top:10px;overflow-x:auto}
+.col{flex:1;min-width:34px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:.68rem;color:var(--mute)}
+.bar{width:100%;max-width:38px;border-radius:10px 10px 4px 4px;background:linear-gradient(var(--gold),var(--gold2));min-height:3px}
+.bar.max{background:linear-gradient(#ff7aa2,var(--pink))}
+.bar.min{background:linear-gradient(#7cc7ff,#bfe3ff)}
+.bar.zero{background:var(--line)}
+.val{font-weight:700;color:var(--ink);font-size:.7rem}
+.tips{display:grid;gap:8px;margin-top:12px;font-size:.9rem}
+.tip{background:var(--bg);border-radius:14px;padding:8px 12px}
+.lot{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.lot:last-child{border:0}
+.lot small{color:var(--mute);display:block}
+.lot .r{text-align:right}
+.prog{height:14px;background:var(--bg);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--pink));border-radius:99px;transition:width .4s}
+.empty{text-align:center;color:var(--mute);padding:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <svg viewBox="0 0 200 175" aria-label="Chú heo vàng ôm thỏi vàng">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#e8a912"/></linearGradient></defs>
+      <ellipse cx="100" cy="146" rx="62" ry="28" fill="#ffd36b"/>
+      <path d="M52 52 L66 22 L88 44Z" fill="#ffb3c7"/><path d="M148 52 L134 22 L112 44Z" fill="#ffb3c7"/>
+      <circle cx="100" cy="82" r="52" fill="#ffd36b"/>
+      <circle cx="70" cy="96" r="9" fill="#ffa8bd" opacity=".7"/><circle cx="130" cy="96" r="9" fill="#ffa8bd" opacity=".7"/>
+      <circle cx="80" cy="74" r="5.5" fill="#4a2e0a"/><circle cx="120" cy="74" r="5.5" fill="#4a2e0a"/>
+      <circle cx="82" cy="72" r="1.8" fill="#fff"/><circle cx="122" cy="72" r="1.8" fill="#fff"/>
+      <ellipse cx="100" cy="96" rx="21" ry="14" fill="#ff9fb7"/>
+      <circle cx="93" cy="96" r="3" fill="#b8566f"/><circle cx="107" cy="96" r="3" fill="#b8566f"/>
+      <path id="mouth" d="M91 113 Q100 122 109 113" stroke="#4a2e0a" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <rect x="52" y="120" width="96" height="40" rx="9" fill="url(#g)" stroke="#c98a0a" stroke-width="2"/>
+      <rect x="62" y="126" width="76" height="9" rx="4" fill="#fff6" />
+      <text x="100" y="152" font-size="14" font-weight="800" text-anchor="middle" fill="#8a5a05" font-family="sans-serif">SJC 999.9</text>
+      <circle cx="48" cy="136" r="13" fill="#ffd36b" stroke="#e8b23a" stroke-width="2"/><circle cx="152" cy="136" r="13" fill="#ffd36b" stroke="#e8b23a" stroke-width="2"/>
+      <path d="M156 30 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#fff"/>
+    </svg>
+    <div>
+      <h1>Heo Vàng Tích Lũy</h1>
+      <div class="bubble" id="say">Chào bạn! Nhập lần mua vàng đầu tiên nhé 🐷</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>💰 Lời lãi của bạn</h2>
+    <div class="grid" id="sum"></div>
+  </div>
+
+  <div class="card">
+    <h2>🏷️ Giá vàng hôm nay</h2>
+    <label>Giá mua vào (triệu đồng / lượng) – bạn có thể sửa</label>
+    <input id="price" inputmode="decimal">
+    <div class="chips">
+      <button class="soft" data-p="131.5">SJC mua vào 131,5</button>
+      <button class="soft" data-p="135.5">SJC bán ra 135,5</button>
+    </div>
+    <div class="note" id="pnote"></div>
+  </div>
+
+  <div class="card">
+    <h2>➕ Thêm lần mua vàng</h2>
+    <div class="row">
+      <div><label>Ngày mua</label><input id="d" type="date"></div>
+      <div><label>Số chỉ vàng</label><input id="c" inputmode="decimal" placeholder="vd: 2"></div>
+    </div>
+    <label>Số tiền đã bỏ ra (triệu đồng)</label>
+    <input id="m" inputmode="decimal" placeholder="vd: 26,5">
+    <button class="full" id="add">Bỏ vào heo 🐷</button>
+    <div class="note" id="err"></div>
+  </div>
+
+  <div class="card">
+    <h2>📊 Mua nhiều hay ít theo tháng</h2>
+    <div class="chart" id="chart"></div>
+    <div class="tips" id="tips"></div>
+  </div>
+
+  <div class="card">
+    <h2>🎯 Mục tiêu của heo</h2>
+    <label>Muốn tích lũy bao nhiêu chỉ?</label>
+    <input id="goal" inputmode="decimal">
+    <div class="prog"><i id="gbar" style="width:0"></i></div>
+    <div class="note" id="gtxt"></div>
+  </div>
+
+  <div class="card">
+    <h2>📒 Các lần đã mua</h2>
+    <div id="list"></div>
+  </div>
+  <div class="note" style="text-align:center;margin-top:14px">Dữ liệu lưu ngay trên trình duyệt của bạn. Giá chỉ mang tính tham khảo, không phải lời khuyên đầu tư.</div>
+</div>
+<script>
+const KEY='heo-vang-v1';
+let S={price:131.5,pdate:'19/12/2026',buys:[],goal:10};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const num=v=>parseFloat(String(v).replace(',','.'));
+const f=(n,d=1)=>n.toLocaleString('vi-VN',{maximumFractionDigits:d});
+const sign=n=>(n>0?'+':'')+f(n,2);
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const dmy=s=>s.split('-').reverse().join('/');
+$('#d').value=today();
+$('#price').value=String(S.price).replace('.',',');
+$('#goal').value=String(S.goal).replace('.',',');
+
+function render(){
+  const perChi=S.price/10;
+  const chi=S.buys.reduce((a,b)=>a+b.chi,0), cost=S.buys.reduce((a,b)=>a+b.money,0);
+  const val=chi*perChi, pnl=val-cost, pct=cost?pnl/cost*100:0;
+  const cls=pnl>=0?'up':'down';
+  $('#sum').innerHTML=`
+   <div class="stat big"><small>${pnl>=0?'Đang lời':'Đang lỗ'} 🐷</small><b class="${cls}">${cost?sign(pnl)+' triệu ('+(pct>=0?'+':'')+f(pct,2)+'%)':'Chưa có dữ liệu'}</b></div>
+   <div class="stat"><small>Tổng vốn đã bỏ</small><b>${f(cost,2)} tr</b></div>
+   <div class="stat"><small>Giá trị hiện tại</small><b>${f(val,2)} tr</b></div>
+   <div class="stat"><small>Số vàng đang có</small><b>${f(chi,2)} chỉ</b></div>
+   <div class="stat"><small>Giá hòa vốn</small><b>${chi?f(cost/chi*10,2):'–'} tr/lượng</b></div>`;
+  $('#pnote').textContent='Giá cập nhật lần cuối: '+S.pdate+'. Mặc định lấy giá SJC TP.HCM ngày 19/12/2026 (mua vào 131,5 – bán ra 135,5 triệu/lượng). Nếu khác với tiệm của bạn, hãy sửa lại nhé.';
+  // pig mood
+  const m=$('#mouth'),say=$('#say');
+  if(!S.buys.length){m.setAttribute('d','M91 113 Q100 122 109 113');say.textContent='Chào bạn! Nhập lần mua vàng đầu tiên nhé 🐷'}
+  else if(pnl>=0){m.setAttribute('d','M88 111 Q100 126 112 111');say.textContent=`Ụt ịt! Heo đang lời ${f(pnl,2)} triệu, vui quá! ✨`}
+  else{m.setAttribute('d','M91 120 Q100 111 109 120');say.textContent=`Heo hơi buồn, đang lỗ ${f(-pnl,2)} triệu. Cứ giữ vững nha 💪`}
+  // chart
+  const by={};S.buys.forEach(b=>{const k=b.date.slice(0,7);by[k]=(by[k]||0)+b.money});
+  const keys=Object.keys(by).sort();
+  const box=$('#chart'),tips=$('#tips');
+  if(!keys.length){box.innerHTML='<div class="empty" style="width:100%;align-self:center">Chưa có lần mua nào để vẽ biểu đồ</div>';tips.innerHTML=''}
+  else{
+    const n=new Date(),endK=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0');
+    let [y,mo]=keys[0].split('-').map(Number);const [ey,em]=(keys[keys.length-1]>endK?keys[keys.length-1]:endK).split('-').map(Number);
+    const ms=[];while(y<ey||(y==ey&&mo<=em)){ms.push(y+'-'+String(mo).padStart(2,'0'));if(++mo>12){mo=1;y++}}
+    const shown=ms.slice(-12);
+    const vals=shown.map(k=>by[k]||0),mx=Math.max(...vals),buyVals=vals.filter(v=>v>0),mn=Math.min(...buyVals);
+    box.innerHTML=shown.map((k,i)=>{const v=vals[i];const c=v==0?'zero':(v==mx&&buyVals.length>1?'max':(v==mn&&buyVals.length>1?'min':''));
+      return `<div class="col"><span class="val">${v?f(v,1):''}</span><div class="bar ${c}" style="height:${mx?v/mx*80:0}%"></div><span>${k.slice(5)}/${k.slice(2,4)}</span></div>`}).join('');
+    const mxI=vals.indexOf(mx),mnI=vals.indexOf(mn),zero=vals.filter(v=>v==0).length;
+    let t=`<div class="tip">🔥 Tháng mua nhiều nhất: <b>${shown[mxI].slice(5)}/${shown[mxI].slice(0,4)}</b> (${f(mx,2)} triệu)</div>`;
+    if(buyVals.length>1)t+=`<div class="tip">🌱 Tháng mua ít nhất: <b>${shown[mnI].slice(5)}/${shown[mnI].slice(0,4)}</b> (${f(mn,2)} triệu)</div>`;
+    t+=`<div class="tip">📈 Giá mua trung bình: <b>${f(cost/chi,2)} triệu/chỉ</b> – giá hôm nay: <b>${f(perChi,2)} triệu/chỉ</b></div>`;
+    if(zero)t+=`<div class="tip">💤 Có ${zero} tháng heo chưa được cho ăn vàng.</div>`;
+    tips.innerHTML=t;
+  }
+  // goal
+  const g=num($('#goal').value)||S.goal||1,p=Math.min(100,chi/g*100);
+  $('#gbar').style.width=p+'%';
+  $('#gtxt').textContent=chi>=g?`🎉 Đạt mục tiêu ${f(g,1)} chỉ rồi!`:`Đã có ${f(chi,2)}/${f(g,1)} chỉ (${f(p,0)}%). Còn thiếu ${f(g-chi,2)} chỉ ≈ ${f((g-chi)*perChi,1)} triệu theo giá hôm nay.`;
+  // list
+  const L=[...S.buys].sort((a,b)=>b.date.localeCompare(a.date));
+  $('#list').innerHTML=L.length?L.map(b=>{const p=b.chi*perChi-b.money;return `<div class="lot"><div><b>${dmy(b.date)}</b><small>${f(b.chi,2)} chỉ · ${f(b.money,2)} triệu · ${f(b.money/b.chi,2)} tr/chỉ</small></div><div class="r"><b class="${p>=0?'up':'down'}">${sign(p)} tr</b><br><button class="soft" data-del="${b.id}">Xóa</button></div></div>`}).join(''):'<div class="empty">Chưa có gì cả. Heo đang đói 🐽</div>';
+}
+$('#price').addEventListener('input',e=>{const v=num(e.target.value);if(v>0){S.price=v;const t=new Date();S.pdate=dmy(today())+' (bạn tự nhập)';save();render()}});
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.price=+b.dataset.p;S.pdate='19/12/2026 (SJC TP.HCM)';$('#price').value=String(S.price).replace('.',',');save();render()});
+$('#goal').addEventListener('input',e=>{const v=num(e.target.value);if(v>0){S.goal=v;save();render()}});
+$('#add').onclick=()=>{
+  const date=$('#d').value,chi=num($('#c').value),money=num($('#m').value);
+  if(!date||!(chi>0)||!(money>0)){$('#err').textContent='Bạn nhập đủ ngày, số chỉ và số tiền (lớn hơn 0) giúp mình nhé.';return}
+  $('#err').textContent='';
+  S.buys.push({id:Date.now(),date,chi,money});save();
+  $('#c').value='';$('#m').value='';render();
+};
+let armed=null;
+$('#list').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;
+  if(armed===id){S.buys=S.buys.filter(b=>String(b.id)!==id);armed=null;save();render()}
+  else{armed=id;e.target.textContent='Chắc chưa?';setTimeout(()=>{if(armed===id){armed=null;render()}},3000)}});
+render();
+</script>
+</body>
+</html>
